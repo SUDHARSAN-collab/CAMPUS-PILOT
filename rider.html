@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Pilot - Rider Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+  <!-- Layout Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-logo" onclick="window.location.href='index.html'" style="cursor:pointer">
+        <div class="logo-icon"><i class="fa-solid fa-motorcycle"></i></div>
+        <div class="logo-text">
+          <h1>Campus Pilot</h1>
+          <span>Rider Portal</span>
+        </div>
+      </div>
+
+      <!-- College Selector -->
+      <div class="college-selector-wrapper">
+        <i class="fa-solid fa-graduation-cap selector-cap-icon text-orange"></i>
+        <select id="college-select" class="header-select">
+          <option value="hicet">Hindusthan College of Engg & Tech (HiCET)</option>
+          <option value="hit">Hindusthan Institute of Tech (HIT)</option>
+        </select>
+      </div>
+      
+      <!-- Live Stats Ticker -->
+      <div class="header-stats">
+        <div class="stat-badge tooltip" title="CO2 Saved by sharing rides today!">
+          <i class="fa-solid fa-leaf text-green"></i>
+          <span>CO₂ Saved: <strong id="co2-stats">12.4 kg</strong></span>
+        </div>
+        <div class="portal-badge badge-rider">Rider Mode</div>
+      </div>
+
+      <!-- User Wallet/Profile Toggle -->
+      <div class="header-user">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+        <div class="wallet-badge" id="wallet-toggle" style="background: rgba(209, 161, 21, 0.08); border: 1px dashed var(--accent-orange); color: var(--accent-orange); font-weight: bold; font-size: 11.5px; padding: 6px 12px; border-radius: 20px;">
+          <i class="fa-solid fa-shield-halved mr-1"></i> UPI Pay Enabled
+        </div>
+        <div class="user-avatar" id="profile-toggle">
+          <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=100" alt="Student Profile" id="user-avatar-img">
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- LEFT PANEL: Rider Control Panel -->
+      <div class="control-panel" id="control-panel">
+        
+        <section class="panel-screen active" id="rider-screen">
+          <div class="screen-header">
+            <h2>Book a Quick Commute</h2>
+            <p>Save time, save energy, share a ride.</p>
+          </div>
+
+          <!-- Quick Actions / Request ride -->
+          <div class="card booking-card">
+            <div class="input-group">
+              <label><i class="fa-solid fa-circle-dot text-teal"></i> Pickup Location</label>
+              <div class="input-row-wrapper">
+                <input type="text" id="rider-pickup-text" placeholder="Type location and press Enter, or use pins..." class="flex-grow text-input-map">
+                <button class="btn-map-pin" id="btn-gps-pickup" title="Use My Location (GPS)">
+                  <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+                <button class="btn-map-pin" id="btn-pin-pickup" title="Pin Pickup on Map">
+                  <i class="fa-solid fa-map-location-dot"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label><i class="fa-solid fa-location-dot text-coral"></i> Dropoff Location</label>
+              <div class="input-row-wrapper">
+                <div class="select-wrapper flex-grow">
+                  <select id="rider-dropoff">
+                    <option value="" disabled selected>Select Destination</option>
+                    <!-- Dynamically populated -->
+                  </select>
+                </div>
+                <button class="btn-map-pin" id="btn-pin-dropoff" title="Pin Dropoff on Map">
+                  <i class="fa-solid fa-map-location-dot"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Vehicle Options -->
+            <div class="vehicle-selector-label">Select Ride Type</div>
+            <div class="vehicle-options">
+              <div class="vehicle-option active" data-type="bike">
+                <div class="vehicle-icon"><i class="fa-solid fa-motorcycle"></i></div>
+                <div class="vehicle-details">
+                  <span class="v-name">Bike Taxi</span>
+                  <span class="v-time">2 min away</span>
+                </div>
+                <div class="vehicle-cost"><span class="price-val" data-base="15">15</span> <i class="fa-solid fa-coins font-xxs text-gold"></i></div>
+              </div>
+              <div class="vehicle-option" data-type="auto">
+                <div class="vehicle-icon"><i class="fa-solid fa-car-side"></i></div>
+                <div class="vehicle-details">
+                  <span class="v-name">Campus Auto</span>
+                  <span class="v-time">5 min away</span>
+                </div>
+                <div class="vehicle-cost"><span class="price-val" data-base="25">25</span> <i class="fa-solid fa-coins font-xxs text-gold"></i></div>
+              </div>
+              <div class="vehicle-option" data-type="scooter">
+                <div class="vehicle-icon"><i class="fa-solid fa-bicycle"></i></div>
+                <div class="vehicle-details">
+                  <span class="v-name">E-Scooter Share</span>
+                  <span class="v-time">Immediate</span>
+                </div>
+                <div class="vehicle-cost"><span class="price-val" data-base="8">8</span> <i class="fa-solid fa-coins font-xxs text-gold"></i></div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-glowing mt-4" id="btn-request-ride">
+              Find Campus Pilot <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+
+          <!-- Searching/Matching Loading Screen -->
+          <div class="card match-search-card hidden" id="rider-searching-card">
+            <div class="radar-container">
+              <div class="radar-circle"></div>
+              <div class="radar-circle delay-1"></div>
+              <div class="radar-circle delay-2"></div>
+              <div class="radar-icon"><i class="fa-solid fa-motorcycle animate-pulse"></i></div>
+            </div>
+            <h3>Finding a Campus Pilot...</h3>
+            <p>Connecting you to student captains driving in your direction.</p>
+            <div class="trip-summary-mini mt-3">
+              <div><strong id="mini-route-from">Main Gate</strong> &rarr; <strong id="mini-route-to">Central Library</strong></div>
+              <div class="text-muted mt-1">Est. Fare: <strong id="mini-price">15</strong> RS</div>
+            </div>
+            <button class="btn btn-secondary btn-block mt-4" id="btn-cancel-request">Cancel Request</button>
+          </div>
+
+          <!-- Active Trip Details (Rider View) -->
+          <div class="card active-trip-card hidden" id="rider-trip-card">
+            <div class="trip-status-header">
+              <span class="status-badge" id="rider-trip-status">Pilot is arriving</span>
+              <span class="eta-badge" id="rider-trip-eta">2 mins</span>
+            </div>
+            
+            <div class="captain-profile-bar">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100" alt="Captain" id="trip-captain-img" class="avatar-sm">
+              <div class="captain-info">
+                <h4 id="trip-captain-name">Sanjay Sharma</h4>
+                <div class="captain-ratings">
+                  <i class="fa-solid fa-star text-gold"></i> 4.9 &bull; CS Senior
+                </div>
+                <div class="vehicle-plate" id="trip-captain-plate">TN-07-CS-2025</div>
+                <div class="vehicle-desc" id="trip-captain-vehicle">Royal Enfield Classic (Black)</div>
+              </div>
+            </div>
+            
+            <!-- Real-time Taxi Meter -->
+            <div class="taxi-meter-container">
+              <div class="meter-stat">
+                <span class="meter-label"><i class="fa-solid fa-road text-orange"></i> Distance</span>
+                <span class="meter-val" id="rider-meter-distance">0 m</span>
+              </div>
+              <div class="meter-divider"></div>
+              <div class="meter-stat">
+                <span class="meter-label"><i class="fa-solid fa-coins text-gold"></i> Live Fare</span>
+                <span class="meter-val highlight" id="rider-meter-fare">0 RS</span>
+              </div>
+            </div>
+
+            <!-- Ride OTP Display -->
+            <div class="ride-otp-container" style="display: flex; justify-content: space-between; align-items: center; background: rgba(209, 161, 21, 0.08); border: 1px dashed var(--accent-orange); border-radius: 12px; padding: 12px; margin: 12px 0;">
+              <div style="font-size: 13px; color: var(--text-primary);"><i class="fa-solid fa-key text-orange" style="margin-right: 6px;"></i> Boarding OTP:</div>
+              <strong id="rider-otp-display" style="font-size: 20px; color: var(--accent-orange); letter-spacing: 2px; font-family: monospace;">XXXX</strong>
+            </div>
+
+            <div class="trip-actions-row">
+              <button class="btn btn-icon-label" id="btn-chat-rider">
+                <i class="fa-solid fa-comment-dots"></i> Chat
+              </button>
+              <button class="btn btn-icon-label" id="btn-call-captain" style="color: var(--accent-teal);">
+                <i class="fa-solid fa-phone"></i> Call Pilot
+              </button>
+              <button class="btn btn-icon-label text-coral" id="btn-cancel-active-trip">
+                <i class="fa-solid fa-circle-xmark"></i> Cancel
+              </button>
+            </div>
+
+            <!-- Mini Chat Embedded Panel -->
+            <div class="mini-chat-panel hidden" id="rider-chat-panel">
+              <div class="chat-header">
+                <span>Chat with Pilot</span>
+                <button class="close-chat-btn" id="close-chat-rider-btn"><i class="fa-solid fa-times"></i></button>
+              </div>
+              <div class="chat-messages" id="rider-chat-messages">
+                <!-- Messages go here -->
+              </div>
+              <div class="chat-quick-replies" id="rider-quick-replies">
+                <button class="quick-reply-btn">I'm waiting at the spot</button>
+                <button class="quick-reply-btn">Where are you?</button>
+                <button class="quick-reply-btn">Okay</button>
+              </div>
+              <div class="chat-input-bar">
+                <input type="text" placeholder="Type a message..." id="rider-chat-input">
+                <button id="btn-send-rider-chat"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trip Completed Screen -->
+          <div class="card trip-complete-card hidden" id="rider-complete-card">
+            <div class="success-icon"><i class="fa-solid fa-circle-check text-green"></i></div>
+            <h3>Commute Completed!</h3>
+            <p>You arrived safely at your destination.</p>
+            
+            <div class="complete-stats">
+              <div class="complete-stat-box">
+                <span class="stat-label">Amount Paid</span>
+                <span class="stat-value text-gold" id="complete-paid">15 RS</span>
+              </div>
+              <div class="complete-stat-box">
+                <span class="stat-label">CO2 Saved</span>
+                <span class="stat-value text-green" id="complete-co2">0.8 kg</span>
+              </div>
+            </div>
+
+            <div class="rating-section mt-4">
+              <h4>Rate your Pilot</h4>
+              <div class="stars-rating">
+                <i class="fa-regular fa-star" data-rating="1"></i>
+                <i class="fa-regular fa-star" data-rating="2"></i>
+                <i class="fa-regular fa-star" data-rating="3"></i>
+                <i class="fa-regular fa-star" data-rating="4"></i>
+                <i class="fa-regular fa-star" data-rating="5"></i>
+              </div>
+              <textarea placeholder="Write a compliment (optional)..." id="feedback-text"></textarea>
+            </div>
+
+            <button class="btn btn-primary btn-block mt-4" id="btn-close-complete">Done</button>
+          </div>
+        </section>
+        
+      </div>
+
+      <!-- RIGHT PANEL: Integrated Leaflet Map & Navigation -->
+      <div class="map-panel" id="map-panel">
+        <!-- Map Selection Overlay Hint -->
+        <div class="map-selection-hint hidden" id="map-selection-hint">
+          <i class="fa-solid fa-location-dot text-orange animate-pulse mr-2"></i>
+          <span id="map-hint-text">Click on the map to set Pickup location</span>
+        </div>
+        
+        <div id="map"></div>
+        
+        <!-- Floating Live Map Controls -->
+        <div class="map-controls">
+          <button class="map-btn tooltip" title="Toggle Satellite Map View" id="btn-toggle-satellite">
+            <i class="fa-solid fa-earth-asia"></i>
+          </button>
+          <button class="map-btn tooltip" title="Recenter Campus Map" id="btn-recenter-map">
+            <i class="fa-solid fa-crosshairs"></i>
+          </button>
+          <button class="map-btn tooltip" title="Toggle Campus Hotspots Layer" id="btn-toggle-hotspots">
+            <i class="fa-solid fa-map-pin"></i>
+          </button>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+
+  <!-- Wallet & Profile Modal -->
+  <div class="modal-backdrop hidden" id="wallet-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Campus Wallet & Profile</h3>
+        <button class="modal-close" id="btn-close-wallet"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-details-section">
+          <div class="profile-main">
+            <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=150" alt="Student Profile" class="avatar-lg" id="modal-profile-img">
+            <div id="profile-view-fields" style="width: 100%;">
+              <h4 id="user-full-name-display">Aarav K. Mehta</h4>
+              <span class="user-role-badge">Student - Zone Commuter</span>
+              <p id="user-rollno-display" class="user-id-text">Roll No: CS24B1052</p>
+              <p id="user-phone-display" class="user-id-text">Phone: -</p>
+              <p id="user-upi-display" class="user-id-text" style="font-size: 11.5px; margin-top: 2px;">UPI ID: -</p>
+              <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn btn-secondary btn-small" id="btn-edit-profile" style="padding: 6px 12px; font-size: 11px; width: auto; height: auto; line-height: 1; margin: 0;"><i class="fa-solid fa-edit"></i> Edit Profile</button>
+                <button class="btn btn-secondary btn-small" id="btn-logout" style="padding: 6px 12px; font-size: 11px; width: auto; height: auto; line-height: 1; margin: 0;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+              </div>
+            </div>
+            
+            <div id="profile-edit-fields" class="hidden" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+              <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: var(--accent-orange); margin-bottom: 2px;">Edit Profile Details</div>
+              <input type="text" id="edit-fullname" placeholder="Full Name" style="padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); width: 100%;">
+              <input type="text" id="edit-rollno" placeholder="Roll Number" style="padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); width: 100%;">
+              <input type="tel" id="edit-phone" placeholder="Phone Number" style="padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); width: 100%;">
+              <input type="text" id="edit-upi" placeholder="UPI ID" style="padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); width: 100%;">
+              <div style="display: flex; gap: 8px; margin-top: 4px;">
+                <button class="btn btn-primary btn-small" id="btn-save-profile" style="padding: 6px 12px; font-size: 11px; width: auto; height: auto; line-height: 1; margin: 0; background: var(--accent-teal); border-color: var(--accent-teal); color: #fff;"><i class="fa-solid fa-save"></i> Save</button>
+                <button class="btn btn-secondary btn-small" id="btn-cancel-profile" style="padding: 6px 12px; font-size: 11px; width: auto; height: auto; line-height: 1; margin: 0;"><i class="fa-solid fa-times"></i> Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wallet-balance-box" style="background: rgba(209, 161, 21, 0.05); border: 1px dashed var(--accent-orange);">
+          <span class="lbl" style="font-size: 12px; color: var(--text-primary); font-weight: bold; text-transform: uppercase;">Direct Online Payment Enabled</span>
+          <div class="val" style="font-size: 24px; color: var(--accent-orange); margin-top: 5px;"><i class="fa-solid fa-shield-halved mr-1"></i> UPI Mode</div>
+          <p class="description" style="margin-top: 8px;">No virtual coins preloading required! Pay captains directly after your commute via integrated secure split UPI payments.</p>
+        </div>
+
+        <div class="modal-tabs border-top-split mt-4 pt-3">
+          <h4>Your Eco-Footprint Dashboard</h4>
+          <div class="eco-footprint-card">
+            <div class="eco-score">
+              <i class="fa-solid fa-seedling text-green font-xl"></i>
+              <div>
+                <h5>Green Commuter Level 3</h5>
+                <p>Saved a total of <strong id="total-co2-saved">18.6 kg</strong> CO₂ this semester.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPI Payment Simulation Modal -->
+  <div class="modal-backdrop hidden" id="upi-payment-modal" style="z-index: 1010;">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-shield-halved text-gold"></i> Secure UPI Gateway</h3>
+        <button class="modal-close" id="btn-close-upi-pay" style="display:none;"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <div class="modal-body text-center" style="padding: 20px;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Transaction Breakdown</div>
+        
+        <div class="wallet-balance-box" style="margin-bottom: 20px; background: rgba(209,161,21,0.05); border: 1px dashed var(--accent-orange); padding: 15px; border-radius: 12px;">
+          <span class="lbl" style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Total Amount Payable</span>
+          <div class="val" style="font-size: 28px; font-weight: 800; color: var(--accent-orange); margin-top: 5px;"><span id="upi-total-amount">0</span> RS</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; text-align: left; background: var(--bg-tertiary); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--text-secondary);"><i class="fa-solid fa-motorcycle mr-1"></i> To Pilot:</span>
+            <span style="font-weight: 600; color: var(--text-primary);" id="upi-pilot-details">Sanjay Sharma (sanjay@upi)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+            <span style="color: var(--text-secondary);">Net Pilot Payout:</span>
+            <span style="font-weight: bold; color: var(--accent-orange);" id="upi-pilot-amount">0 RS</span>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px;">
+            <span style="color: var(--text-secondary);"><i class="fa-solid fa-building mr-1"></i> To Platform:</span>
+            <span style="font-weight: 600; color: var(--text-primary);">Admin (8608672282@upi)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--text-secondary);">Platform Commission:</span>
+            <span style="font-weight: bold; color: var(--accent-orange);" id="upi-commission-amount">0 RS</span>
+          </div>
+        </div>
+
+        <div id="upi-loading-state" class="hidden" style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;">
+            <i class="fa-solid fa-circle-notch fa-spin text-gold" style="font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Processing online transfer PIN verification...</span>
+        </div>
+
+        <button class="btn btn-primary btn-block btn-glowing" id="btn-confirm-upi-pay">
+          <i class="fa-solid fa-lock mr-2"></i> Pay Now via Online UPI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium Glassmorphic Login/Register Overlay -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fa-solid fa-motorcycle"></i>
+        <h2>Campus Pilot</h2>
+        <span>Rider Portal Login</span>
+      </div>
+      
+      <!-- Tab Header -->
+      <div class="login-tabs">
+        <button class="login-tab active" id="tab-login-btn">Login</button>
+        <button class="login-tab" id="tab-register-btn">Register</button>
+      </div>
+      
+      <!-- Login Form -->
+      <form id="login-form" class="login-form-content">
+        <div class="input-group">
+          <label><i class="fa-solid fa-user"></i> Username</label>
+          <input type="text" id="login-username" required placeholder="Enter username (e.g. rider1)...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <input type="password" id="login-password" required placeholder="Enter password (e.g. password)...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-glowing mt-4">Login to Account</button>
+      </form>
+      
+      <!-- Register Form -->
+      <form id="register-form" class="login-form-content hidden">
+        <div class="input-group">
+          <label><i class="fa-solid fa-user"></i> Username</label>
+          <input type="text" id="reg-username" required placeholder="Choose unique username...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <input type="password" id="reg-password" required placeholder="Choose password...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-signature"></i> Full Name</label>
+          <input type="text" id="reg-fullname" required placeholder="Enter full name...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-id-card"></i> Roll Number</label>
+          <input type="text" id="reg-rollno" required placeholder="Enter college roll number...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-phone"></i> Mobile Phone Number</label>
+          <input type="tel" id="reg-phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number...">
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-wallet"></i> UPI ID (for payments)</label>
+          <div class="upi-input-container">
+            <input type="text" id="reg-upi" required placeholder="e.g. username@okaxis">
+            <span class="upi-badge" id="upi-validation-status">
+              <i class="fa-solid fa-circle-question"></i>
+            </span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-face-smile"></i> Face Verification</label>
+          <div class="face-scanner-wrapper">
+            <div class="camera-circle-preview" id="camera-circle">
+              <video id="webcam-video" autoplay playsinline class="hidden"></video>
+              <canvas id="photo-canvas" class="hidden"></canvas>
+              <div class="face-placeholder" id="face-placeholder">
+                <i class="fa-solid fa-camera"></i>
+                <span>Camera Idle</span>
+              </div>
+              <div class="scanning-line hidden" id="scanning-line"></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-block btn-small mt-2" id="btn-start-camera" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; transition: 0.2s;">
+              <i class="fa-solid fa-video"></i> Open Camera & Verify
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-glowing mt-4">Create Rider Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Shared Configuration -->
+  <script src="config.js"></script>
+  
+  <!-- Rider Controller -->
+  <script src="rider.js"></script>
+</body>
+</html>

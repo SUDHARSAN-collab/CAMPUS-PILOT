@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Pilot - College Commute Sharing</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    /* Unique Landing Page Styling */
+    .landing-body {
+      background: radial-gradient(circle at top right, #ffffff 0%, #f5f6f8 100%);
+      overflow-y: auto !important;
+      height: 100vh;
+    }
+    
+    .landing-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      justify-content: space-between;
+    }
+    
+    .landing-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 60px;
+    }
+    
+    .hero-section {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    
+    .hero-section h1 {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #111827 30%, var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .hero-section p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 60px;
+    }
+    
+    @media (max-width: 768px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-section h1 {
+        font-size: 32px;
+      }
+    }
+    
+    .portal-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      transition: var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 380px;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .portal-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-orange);
+      box-shadow: 0 12px 30px rgba(255, 107, 53, 0.1);
+    }
+    
+    .portal-card.card-captain:hover {
+      border-color: var(--accent-teal);
+      box-shadow: 0 12px 30px rgba(0, 180, 216, 0.1);
+    }
+    
+    .portal-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #fff;
+      margin-bottom: 24px;
+    }
+    
+    .icon-rider {
+      background: linear-gradient(135deg, var(--accent-orange), #ff4d00);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .icon-captain {
+      background: linear-gradient(135deg, var(--accent-teal), #0077b6);
+      box-shadow: 0 0 20px rgba(0, 180, 216, 0.25);
+    }
+    
+    .portal-card h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    
+    .portal-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 320px;
+      margin-bottom: 24px;
+    }
+    
+    .landing-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 40px;
+    }
+    
+    .l-stat-box {
+      text-align: center;
+    }
+    
+    .l-stat-box span {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: var(--text-primary);
+    }
+    
+    .l-stat-box label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+      display: block;
+    }
+    
+    .landing-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 24px;
+    }
+  </style>
+</head>
+<body class="light-theme landing-body">
+  <div class="landing-wrapper">
+    
+    <!-- Header -->
+    <header class="landing-header">
+      <div class="header-logo">
+        <div class="logo-icon"><i class="fa-solid fa-motorcycle"></i></div>
+        <div class="logo-text">
+          <h1>Campus Pilot</h1>
+          <span>College Ride Sharing</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Theme" style="margin-right: 0px;">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+        <div class="stat-badge">
+          <i class="fa-solid fa-graduation-cap text-orange"></i>
+          <span>Valley Campus, Coimbatore</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Content -->
+    <section class="hero-section">
+      <h1>College Commuting, Redefined.</h1>
+      <p>Connect with peers from Hindusthan institutions (HiCET & HIT) to share rides. Reduce waiting times, save money with online direct pricing, and contribute directly to a greener environment.</p>
+    </section>
+
+    <!-- Portal Selection -->
+    <div class="portal-grid">
+      
+      <!-- Rider Card -->
+      <div class="portal-card card-rider">
+        <div>
+          <div class="portal-icon icon-rider"><i class="fa-solid fa-street-view"></i></div>
+          <h2>Rider Portal</h2>
+          <p>Book quick rides, select campus destinations, pin custom pickup locations on the map, and pay with secure online UPI.</p>
+        </div>
+        <a href="rider.html" class="btn btn-primary btn-block btn-glowing">Enter Rider Portal <i class="fa-solid fa-arrow-right ml-2"></i></a>
+      </div>
+
+      <!-- Captain Card -->
+      <div class="portal-card card-captain">
+        <div>
+          <div class="portal-icon icon-captain"><i class="fa-solid fa-id-badge"></i></div>
+          <h2>Captain Portal</h2>
+          <p>Go online on duty, accept ride requests from students, navigate in real-time, and earn cash payouts for shared commutes.</p>
+        </div>
+        <a href="captain.html" class="btn btn-primary btn-block btn-glowing" style="background-color: var(--accent-orange); box-shadow: var(--shadow-glow); border-color: var(--accent-orange);">Enter Captain Portal <i class="fa-solid fa-arrow-right ml-2"></i></a>
+      </div>
+
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="landing-stats">
+      <div class="l-stat-box">
+        <span class="text-green">342 kg</span>
+        <label>CO₂ Saved This Month</label>
+      </div>
+      <div class="l-stat-box">
+        <span class="text-orange">2,840</span>
+        <label>Commutes Completed</label>
+      </div>
+      <div class="l-stat-box">
+        <span class="text-teal">140+</span>
+        <label>Active Campus Pilots</label>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+      <p>&copy; 2026 Campus Pilot. Developed for Hindusthan Educational Institutions (HiCET & HIT) Students.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById("theme-toggle");
+    if (toggleBtn) {
+      document.body.classList.remove("dark-theme");
+      document.body.classList.add("light-theme");
+      localStorage.setItem("theme", "light");
+      toggleBtn.style.display = "none";
+    }
+  </script>
+</body>
+</html>
