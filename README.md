@@ -71,14 +71,3 @@ http://localhost:5000/index.html
 * **Captain Side**: Register a new Captain account (completing face scan & UPI ID check), log in, and toggle your status to **Active On Duty**.
 * **Rider Side**: Register a Rider account, set your pickup/dropoff points, select a ride type, and click **Find Campus Pilot**.
 * **Match & Verification**: The Captain accepts the incoming card. Follow the real-time matching, boarding OTP handshake, route driving simulator, and split UPI payment simulation!
-
----
-
-## 💳 Cloud Database Configuration
-The application operates on raw JSON database storage hosted on Cloudinary:
-```javascript
-Cloud Name: dggbal2zc
-API Key: 892316682486665
-Public ID: users_db.json
-```
-Data payloads are RC4-encrypted client-side before sync, securing student profile, credentials, and wallet databases.
